@@ -3,12 +3,11 @@ package com.coolerpromc.skippingstone.client.hud;
 import com.coolerpromc.skippingstone.config.ModCommonConfig;
 import com.coolerpromc.skippingstone.item.custom.SkippingStoneItem;
 import com.coolerpromc.skippingstone.throwing.logic.PowerMeter;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.contextualbar.ContextualBar;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public class PowerMeterHud implements ContextualBar {
@@ -26,7 +25,7 @@ public class PowerMeterHud implements ContextualBar {
 
     @FunctionalInterface
     public interface HudLayer {
-        void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker);
+        void extract(GuiGraphicsExtractor graphics);
     }
 
     public static boolean isActive() {
@@ -34,17 +33,17 @@ public class PowerMeterHud implements ContextualBar {
         return player != null && player.isUsingItem() && player.getUseItem().getItem() instanceof SkippingStoneItem;
     }
 
-    public static void extractInfoBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, HudLayer vanilla) {
+    public static void extractInfoBar(GuiGraphicsExtractor graphics, HudLayer vanilla) {
         if (isActive()) {
-            INSTANCE.extractBackground(graphics, deltaTracker);
+            INSTANCE.extractBackground(graphics);
         } else {
-            vanilla.extract(graphics, deltaTracker);
+            vanilla.extract(graphics);
         }
     }
 
-    public static void extractHiddenWhileActive(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, HudLayer vanilla) {
+    public static void extractHiddenWhileActive(GuiGraphicsExtractor graphics, HudLayer vanilla) {
         if (!isActive()) {
-            vanilla.extract(graphics, deltaTracker);
+            vanilla.extract(graphics);
         }
     }
 
@@ -55,7 +54,7 @@ public class PowerMeterHud implements ContextualBar {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null) {
@@ -63,7 +62,7 @@ public class PowerMeterHud implements ContextualBar {
         }
 
         PowerMeter meter = ModCommonConfig.meterForTier(SkippingStoneItem.getTier(player.getUseItem()));
-        float charge = player.getTicksUsingItem(deltaTracker.getGameTimeDeltaPartialTick(false));
+        float charge = player.getTicksUsingItem(minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         lastRenderedCharge = charge;
         lastRenderedTicks = player.getTicksUsingItem();
 
@@ -72,7 +71,7 @@ public class PowerMeterHud implements ContextualBar {
         int yellowStart = toPixels(meter.yellowStart());
         int greenStart = toPixels(meter.greenStart());
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_FRAME_SPRITE, left, top, WIDTH, HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BAR_FRAME_SPRITE, left, top, WIDTH, HEIGHT);
         fillZone(graphics, left, top, 0, yellowStart, RED);
         fillZone(graphics, left, top, yellowStart, greenStart, YELLOW);
         fillZone(graphics, left, top, greenStart, WIDTH - greenStart, GREEN);
@@ -86,7 +85,7 @@ public class PowerMeterHud implements ContextualBar {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
     }
 
     private static int toPixels(double fraction) {

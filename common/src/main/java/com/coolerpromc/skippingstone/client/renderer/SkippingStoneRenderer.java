@@ -50,7 +50,7 @@ public class SkippingStoneRenderer extends EntityRenderer<SkippingStoneEntity, S
             state.heading = entity.getYRot();
         }
         float arcDegrees = (float) (Mth.atan2(motion.y, Math.max(motion.horizontalDistance(), 1.0E-4)) * Mth.RAD_TO_DEG);
-        float arcTilt = entity.isSinking() ? 0.0F : Mth.clamp(arcDegrees * ARC_TILT_FACTOR, -MAX_ARC_TILT_DEGREES, MAX_ARC_TILT_DEGREES);
+        float arcTilt = entity.isSinking() ? 0.0F : Math.clamp(arcDegrees * ARC_TILT_FACTOR, -MAX_ARC_TILT_DEGREES, MAX_ARC_TILT_DEGREES);
         state.tilt = BASE_TILT_DEGREES + arcTilt + entity.getSinkTilt(partialTick);
         state.spin = entity.getSpin(partialTick);
     }

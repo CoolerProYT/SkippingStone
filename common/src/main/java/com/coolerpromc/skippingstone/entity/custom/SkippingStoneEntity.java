@@ -349,7 +349,7 @@ public class SkippingStoneEntity extends ThrowableItemProjectile {
         }
         super.onHit(hitResult);
         if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
-            this.playSound(SoundEvents.STONE_HIT, 1.0F, 1.2F);
+            SoundEvents.STONE.hitSound().ifPresent(sound -> this.playSound(sound, 1.0F, 1.2F));
             if (this.phase != Phase.SINKING) {
                 this.spawnAtLocation(serverLevel, this.getItem());
             }
@@ -375,7 +375,10 @@ public class SkippingStoneEntity extends ThrowableItemProjectile {
         FireworkExplosion.Shape[] shapes = FireworkExplosion.Shape.values();
         FireworkExplosion explosion = new FireworkExplosion(
             shapes[this.random.nextInt(shapes.length)],
-            IntList.of(colors[this.random.nextInt(colors.length)].getFireworkColor(), colors[this.random.nextInt(colors.length)].getFireworkColor()),
+            IntList.of(
+                FireworkExplosion.defaultFireworkTint(colors[this.random.nextInt(colors.length)]),
+                FireworkExplosion.defaultFireworkTint(colors[this.random.nextInt(colors.length)])
+            ),
             IntList.of(),
             this.random.nextBoolean(),
             this.random.nextBoolean()

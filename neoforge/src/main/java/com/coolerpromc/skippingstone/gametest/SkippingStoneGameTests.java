@@ -23,6 +23,7 @@ import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.scores.Objective;
@@ -120,15 +121,9 @@ public class SkippingStoneGameTests {
             helper.assertValueEqual(scoreboard.getOrCreatePlayerScore(holder, skipsObjective).get(), 11, Component.literal("skips score"));
             helper.assertValueEqual(scoreboard.getOrCreatePlayerScore(holder, distanceObjective).get(), 23, Component.literal("distance score"));
 
-            var dispatcher = server.getCommands().getDispatcher();
-            var source = player.createCommandSourceStack();
-            try {
-                helper.assertValueEqual(dispatcher.execute("skippingstone records", source), 11, Component.literal("/skippingstone records result"));
-                helper.assertValueEqual(dispatcher.execute("skippingstone records " + player.getScoreboardName(), source), 1, Component.literal("/skippingstone records <player> result"));
-                helper.assertTrue(dispatcher.execute("skippingstone records top distance", source) >= 1, Component.literal("leaderboard is empty"));
-            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-                helper.fail(Component.literal("command failed: " + e.getMessage()));
-            }
+            helper.assertValueEqual(runCommand(server, player, "skippingstone records"), 11, Component.literal("/skippingstone records result"));
+            helper.assertValueEqual(runCommand(server, player, "skippingstone records " + player.getScoreboardName()), 1, Component.literal("/skippingstone records <player> result"));
+            helper.assertTrue(runCommand(server, player, "skippingstone records top distance") >= 1, Component.literal("leaderboard is empty"));
             helper.succeed();
         });
         TESTS.put("stones_only_come_from_shoreline_sand_and_gravel", helper -> {
@@ -154,6 +149,15 @@ public class SkippingStoneGameTests {
             ResourceKey<Consumer<GameTestHelper>> function = ResourceKey.create(Registries.TEST_FUNCTION, Constants.id(name));
             event.registerTest(Constants.id(name), new FunctionGameTestInstance(function, new TestData<>(environment, Identifier.withDefaultNamespace("empty"), 400, 0, true)));
         }
+    }
+
+    private static int runCommand(MinecraftServer server, ServerPlayer player, String command) {
+        int[] result = {0};
+        server.getCommands().performPrefixedCommand(
+            player.createCommandSourceStack().withCallback((success, value) -> result[0] = success ? value : 0),
+            command
+        );
+        return result[0];
     }
 
     private static void assertPickup(GameTestHelper helper, ServerPlayer player, BlockPos pos, Block block, boolean waterBeside, boolean waterOnTop, boolean expectStone) {

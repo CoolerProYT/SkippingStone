@@ -45,7 +45,9 @@ public class StonePickupHandler {
 
         ItemStack stone = SkippingStoneItem.withTier(ModItems.SKIPPING_STONE.toStack(), rollTier(level.getBiome(pos), level.getRandom()));
         level.setBlock(pos, converted.get().defaultBlockState(), Block.UPDATE_ALL);
-        level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        state.getSounds(level)
+            .breakSound()
+            .ifPresent(sound -> level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, SoundSource.BLOCKS, 1.0F, 1.0F));
         player.getInventory().placeItemBackInInventory(stone, Prediction.SERVER_ONLY);
         return InteractionResult.SUCCESS_SERVER;
     }
